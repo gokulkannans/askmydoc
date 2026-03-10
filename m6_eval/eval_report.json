@@ -1,0 +1,77 @@
+{
+  "timestamp": "2026-03-10T15:48:07",
+  "total_samples": 8,
+  "passed": 2,
+  "failed": 6,
+  "pass_rate": 0.25,
+  "avg_faithfulness": 0.7708333333333334,
+  "avg_answer_relevancy": 0.7527387924492359,
+  "avg_context_recall": 0.75,
+  "ci_pass": false,
+  "thresholds": {
+    "faithfulness": 0.8,
+    "answer_relevancy": 0.7,
+    "context_recall": 0.7
+  },
+  "by_category": {
+    "factual": {
+      "count": 3,
+      "pass_rate": 0.6666666666666666,
+      "avg_f": 1.0
+    },
+    "procedural": {
+      "count": 3,
+      "pass_rate": 0.0,
+      "avg_f": 0.7222222222222222
+    },
+    "out_of_scope": {
+      "count": 2,
+      "pass_rate": 0.0,
+      "avg_f": 0.5
+    }
+  },
+  "failures": [
+    {
+      "question": "What exception is raised when a dictionary key doesn't exist?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.6491800546646118,
+      "context_recall": 1.0,
+      "answer_preview": "A KeyError is raised when a dictionary key doesn't exist [2]. [2]"
+    },
+    {
+      "question": "How do I create a directory including all missing parent directories?",
+      "faithfulness": 0.6666666666666666,
+      "answer_relevancy": 0.5671170155207316,
+      "context_recall": 1.0,
+      "answer_preview": "To create a directory including all missing parent directories, use the `os.makedirs()` function [3].  If `parents` is `True`, any missing parent dire"
+    },
+    {
+      "question": "How do I run an async function from synchronous Python code?",
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.7472269137700399,
+      "context_recall": 1.0,
+      "answer_preview": "To run an async function from synchronous Python code, use the `asyncio` library. [1] \nYou can use the `asyncio` library to write concurrent code usin"
+    },
+    {
+      "question": "How do I iterate over two lists simultaneously?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.5576344231764475,
+      "context_recall": 1.0,
+      "answer_preview": "To iterate over two lists simultaneously, use the `zip()` function [1].  \n[1]"
+    },
+    {
+      "question": "What is the capital of France?",
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "context_recall": 0.0,
+      "answer_preview": "NOT_FOUND"
+    },
+    {
+      "question": "How does React useState work?",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.9088468551635742,
+      "context_recall": 0.0,
+      "answer_preview": "React useState works by creating a new object [5].  \n[5]"
+    }
+  ]
+}

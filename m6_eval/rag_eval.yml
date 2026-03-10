@@ -1,0 +1,93 @@
+# .github/workflows/rag_eval.yml
+#
+# RAG Quality Gate — runs on every PR and push to main.
+#
+# What this does:
+#   1. Sets up Python environment
+#   2. Installs all dependencies  
+#   3. Builds the RAG indexes (or restores from cache)
+#   4. Runs the RAGAS evaluation suite
+#   5. Runs CI check — fails the workflow if quality drops
+#
+# Result:
+#   PR gets a green ✅ or red ❌ before any merge.
+#   Protects main branch from regressions.
+
+name: RAG Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  rag-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # ── Setup ────────────────────────────────────────────────────
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install \
+            requests beautifulsoup4 tiktoken tqdm \
+            rank-bm25 sentence-transformers numpy \
+            anthropic
+
+      # ── Cache indexes (expensive to rebuild) ────────────────────
+      - name: Cache BM25 + Vector indexes
+        uses: actions/cache@v4
+        with:
+          path: data/indexes/
+          key: rag-indexes-${{ hashFiles('m1_ingest/**', 'm2_indexing/**') }}
+          restore-keys: rag-indexes-
+
+      # ── Build pipeline if cache miss ─────────────────────────────
+      - name: Build ingestion pipeline (M1)
+        run: |
+          cd m1_ingest
+          python run_pipeline.py
+
+      - name: Build indexes (M2)
+        run: |
+          cd m2_indexing
+          python run_pipeline.py
+        env:
+          # Using local sentence-transformers (no API key needed for indexing)
+          EMBEDDING_PROVIDER: local
+
+      # ── Run evaluation ────────────────────────────────────────────
+      - name: Run RAGAS evaluation (M6)
+        run: |
+          cd m6_eval
+          python evaluator.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Or use Ollama on a self-hosted runner:
+          # LLM_PROVIDER: ollama
+
+      # ── CI gate ───────────────────────────────────────────────────
+      - name: Check eval thresholds (CI gate)
+        run: |
+          cd m6_eval
+          python ci_check.py eval_report.json
+        # Exit code 1 = workflow fails = PR blocked
+
+      # ── Upload report as artifact ─────────────────────────────────
+      - name: Upload eval report
+        uses: actions/upload-artifact@v4
+        if: always()    # upload even on failure so you can debug
+        with:
+          name: eval-report-${{ github.run_id }}
+          path: m6_eval/eval_report.json
+          retention-days: 30
